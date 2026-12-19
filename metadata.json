@@ -1,0 +1,6 @@
+{
+  "name": "BAGHA BACHAT MALL — Smart POS & Supermarket Management",
+  "description": "Complete Point of Sale, Inventory, Customer Udhaar Credit, Temporary Item Lending, and Financial Analytics system for BAGHA BACHAT MALL.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

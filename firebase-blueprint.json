@@ -1,0 +1,425 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System user account (Admin or Cashier) with role and permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "email": { "type": "string", "maxLength": 160 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["admin", "cashier"] },
+        "active": { "type": "boolean" },
+        "canProcessReturns": { "type": "boolean" },
+        "canRecordPayments": { "type": "boolean" },
+        "maxDiscountPercent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "email", "fullName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Supermarket product category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "sortOrder", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Supermarket inventory product with pricing, SKU, barcode, and stock.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "sku": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "barcode": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "stock": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "minStockLevel": { "type": "number" },
+        "expiryDate": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 500 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "isNewArrival": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "categoryId", "categoryName", "brand", "sku", "barcode", "purchasePrice", "sellingPrice", "stock", "unit", "minStockLevel", "createdAt", "updatedAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "POS invoice record including cash, card, bank, or udhaar credit sales.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "cashierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cashierName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "tax": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "costOfGoods": { "type": "number" },
+        "grossProfit": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "Card", "Bank Transfer", "Udhaar Credit", "Other"] },
+        "amountPaid": { "type": "number" },
+        "remainingBalance": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["Paid", "Partially Paid", "Unpaid"] },
+        "isCreditSale": { "type": "boolean" },
+        "creditStatus": { "type": "string", "enum": ["none", "pending", "approved", "rejected"] },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["completed", "partial_return", "returned"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceNumber", "cashierId", "cashierName", "subtotal", "discount", "tax", "grandTotal", "costOfGoods", "grossProfit", "paymentMethod", "amountPaid", "remainingBalance", "paymentStatus", "isCreditSale", "creditStatus", "status", "createdAt"]
+    },
+    "SaleItem": {
+      "title": "SaleItem",
+      "description": "Line item belonging to a sale invoice.",
+      "type": "object",
+      "properties": {
+        "saleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cashierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "sku": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "quantity": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "purchasePrice": { "type": "number" },
+        "totalPrice": { "type": "number" },
+        "returnedQty": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleId", "cashierId", "invoiceNumber", "productId", "productName", "sku", "quantity", "unitPrice", "purchasePrice", "totalPrice", "returnedQty", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer profile for purchases, Udhaar credit limits, and item lending.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "address": { "type": "string", "maxLength": 250 },
+        "creditLimit": { "type": "number" },
+        "creditApproved": { "type": "boolean" },
+        "totalSpending": { "type": "number" },
+        "totalCreditSales": { "type": "number" },
+        "outstandingBalance": { "type": "number" },
+        "totalPaymentsReceived": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "creditLimit", "creditApproved", "totalSpending", "totalCreditSales", "outstandingBalance", "totalPaymentsReceived", "createdAt", "updatedAt"]
+    },
+    "CustomerPayment": {
+      "title": "CustomerPayment",
+      "description": "Payment received against a customer's Udhaar credit balance.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "saleId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 40 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["Cash", "Card", "Bank Transfer", "Other"] },
+        "note": { "type": "string", "maxLength": 250 },
+        "recordedById": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recordedByName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "amount", "paymentMethod", "recordedById", "recordedByName", "createdAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Wholesale supplier for supermarket inventory restocking.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "company": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 250 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "company", "phone", "createdAt"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Supplier purchase order record.",
+      "type": "object",
+      "properties": {
+        "supplierId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supplierName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "referenceNumber": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "totalCost": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["Paid", "Pending", "Partial"] },
+        "purchaseDate": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "recordedById": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supplierId", "supplierName", "referenceNumber", "totalCost", "paymentStatus", "purchaseDate", "recordedById", "createdAt"]
+    },
+    "PurchaseItem": {
+      "title": "PurchaseItem",
+      "description": "Line item inside a supplier purchase.",
+      "type": "object",
+      "properties": {
+        "purchaseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "quantity": { "type": "number" },
+        "purchasePrice": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["purchaseId", "productId", "productName", "quantity", "purchasePrice", "totalCost", "createdAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable inventory change log.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "previousQty": { "type": "number" },
+        "newQty": { "type": "number" },
+        "changeQty": { "type": "number" },
+        "reason": { "type": "string", "enum": ["Sale", "Purchase", "Return Restock", "Damage", "Manual Adjustment", "Initial Seed"] },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "previousQty", "newQty", "changeQty", "reason", "userId", "userName", "createdAt"]
+    },
+    "ReturnRecord": {
+      "title": "ReturnRecord",
+      "description": "Customer product return and refund record.",
+      "type": "object",
+      "properties": {
+        "saleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "quantity": { "type": "number" },
+        "refundAmount": { "type": "number" },
+        "restockable": { "type": "boolean" },
+        "reason": { "type": "string", "maxLength": 250 },
+        "processedById": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "processedByName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleId", "invoiceNumber", "productId", "productName", "quantity", "refundAmount", "restockable", "processedById", "processedByName", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Daily operational expense record.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "amount": { "type": "number" },
+        "note": { "type": "string", "maxLength": 250 },
+        "expenseDate": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "recordedById": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "amount", "expenseDate", "recordedById", "createdAt"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Global BAGHA BACHAT MALL POS configuration.",
+      "type": "object",
+      "properties": {
+        "mallName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 250 },
+        "contactNumber": { "type": "string", "maxLength": 40 },
+        "currency": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "taxRate": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "invoiceFooter": { "type": "string", "maxLength": 250 },
+        "authorizedAdminEmails": { "type": "array" },
+        "cashierCanReturn": { "type": "boolean" },
+        "cashierCanRecordPayment": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mallName", "currency", "taxRate", "lowStockThreshold", "invoiceFooter", "authorizedAdminEmails", "cashierCanReturn", "cashierCanRecordPayment", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit trail of system operations.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "actorRole": { "type": "string", "enum": ["admin", "cashier"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "entityType", "summary", "actorId", "actorName", "actorRole", "createdAt"]
+    },
+    "LendingItem": {
+      "title": "LendingItem",
+      "description": "Returnable mart asset available for temporary customer borrowing (crates, dispensers, containers).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "totalStock": { "type": "number" },
+        "availableStock": { "type": "number" },
+        "defaultDeposit": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "totalStock", "availableStock", "defaultDeposit", "unit", "createdAt", "updatedAt"]
+    },
+    "LendingTransaction": {
+      "title": "LendingTransaction",
+      "description": "Temporary item borrowing and return ledger (strictly separate from normal sales).",
+      "type": "object",
+      "properties": {
+        "receiptNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "customerPhone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "lendingItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "quantity": { "type": "number" },
+        "returnedQty": { "type": "number" },
+        "damagedQty": { "type": "number" },
+        "lostQty": { "type": "number" },
+        "depositAmount": { "type": "number" },
+        "depositRefunded": { "type": "number" },
+        "damageDeduction": { "type": "number" },
+        "lendingDate": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "expectedReturnDate": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "returnDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["Borrowed", "Partially Returned", "Fully Returned", "Overdue", "Damaged", "Lost"] },
+        "notes": { "type": "string", "maxLength": 300 },
+        "recordedById": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recordedByName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["receiptNumber", "customerId", "customerName", "customerPhone", "lendingItemId", "itemName", "quantity", "returnedQty", "damagedQty", "lostQty", "depositAmount", "depositRefunded", "damageDeduction", "lendingDate", "expectedReturnDate", "status", "recordedById", "recordedByName", "createdAt", "updatedAt"]
+    },
+    "DeliveryOrder": {
+      "title": "DeliveryOrder",
+      "description": "Online e-commerce customer order and home delivery tracking record.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "customerPhone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "deliveryAddress": { "type": "string", "minLength": 5, "maxLength": 250 },
+        "cityArea": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "deliverySlot": { "type": "string", "enum": ["Express (1-2 hrs)", "Same Day", "Scheduled"] },
+        "paymentMethod": { "type": "string", "enum": ["Cash on Delivery", "Bank Transfer", "Card on Delivery"] },
+        "deliveryNotes": { "type": "string", "maxLength": 300 },
+        "items": { "type": "array" },
+        "itemCount": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending", "Confirmed", "Out for Delivery", "Delivered", "Cancelled"] },
+        "placedById": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "placedByName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerName", "customerPhone", "deliveryAddress", "cityArea", "deliverySlot", "paymentMethod", "items", "itemCount", "subtotal", "deliveryFee", "grandTotal", "status", "placedById", "placedByName", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles and RBAC roles."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Product categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Supermarket product catalog."
+    },
+    "/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "Sales invoices and Udhaar credit sales."
+    },
+    "/sale_items/{saleItemId}": {
+      "schema": { "$ref": "#/entities/SaleItem" },
+      "description": "Individual line items for sales."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer directory and credit summary."
+    },
+    "/customer_payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/CustomerPayment" },
+      "description": "Customer Udhaar payment records."
+    },
+    "/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Supplier directory."
+    },
+    "/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/Purchase" },
+      "description": "Supplier purchase headers."
+    },
+    "/purchase_items/{purchaseItemId}": {
+      "schema": { "$ref": "#/entities/PurchaseItem" },
+      "description": "Supplier purchase line items."
+    },
+    "/stock_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Audit log of stock quantity changes."
+    },
+    "/returns/{returnId}": {
+      "schema": { "$ref": "#/entities/ReturnRecord" },
+      "description": "Product returns and refunds."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Store expenses."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/Settings" },
+      "description": "System configuration."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "System audit trail."
+    },
+    "/lending_items/{lendingItemId}": {
+      "schema": { "$ref": "#/entities/LendingItem" },
+      "description": "Returnable items inventory for temporary lending."
+    },
+    "/lending_transactions/{lendingTxId}": {
+      "schema": { "$ref": "#/entities/LendingTransaction" },
+      "description": "Temporary item borrowing and return records."
+    },
+    "/delivery_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/DeliveryOrder" },
+      "description": "E-commerce customer orders and delivery dispatch records."
+    }
+  }
+}
